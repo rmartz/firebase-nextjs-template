@@ -7,7 +7,7 @@
   "engines": {
     "node": "26.x"
   },
-  "packageManager": "pnpm@10.30.3",
+  "packageManager": "pnpm@12.22.0",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -29,13 +29,6 @@
     "fragility:eval": "node scripts/eval-edit-fragility.mjs",
     "fragility:snapshot": "node scripts/eval-edit-fragility.mjs --snapshot metrics/edit-fragility-history.jsonl",
     "env:validate": "node scripts/validate-config.mjs"
-  },
-  "pnpm": {
-    "onlyBuiltDependencies": [
-      "@firebase/util",
-      "esbuild",
-      "protobufjs"
-    ]
   },
   "dependencies": {
     "@reduxjs/toolkit": "2.16.0",
