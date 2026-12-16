@@ -6,6 +6,11 @@ const filename = "react.tsx";
 ruleTester.run("no-capitalized-jsx-helper", noCapitalizedJsxHelper, {
   valid: [
     {
+      // A capitalized array built with `.map` is a value, not a component.
+      code: "const items = [1, 2]; const Rows = items.map((item, index) => <li key={index}>{item}</li>);",
+      filename,
+    },
+    {
       code: "interface RowProps { a: number } function Row({ a }: RowProps) { return <p>{a}</p>; } const x = <Row a={1} />;",
       filename,
     },

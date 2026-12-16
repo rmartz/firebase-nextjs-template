@@ -7,10 +7,36 @@ import { createRule } from "./create-rule.ts";
  * "No spurious variables": a variable assigned only to be returned on the next
  * line is noise — return the expression directly. Leaves an annotated variable
  * alone (`const x: Foo = …` can be there for its type check), and only
- * auto-fixes when no comment would be lost. An object literal is reported but
- * not fixed: returned directly it becomes subject to excess-property checks
- * against the return type, which the variable avoided.
+ * auto-fixes when no comment would be lost. An initializer containing an object
+ * literal (bare, or inside an array, conditional, `as`, …) is reported but not
+ * fixed: returned directly it becomes subject to excess-property checks against
+ * the return type, which the variable avoided.
  */
+/** True when an object literal appears in `node` outside any nested function. */
+function containsObjectLiteral(node: TSESTree.Node): boolean {
+  if (node.type === AST_NODE_TYPES.ObjectExpression) return true;
+  if (
+    node.type === AST_NODE_TYPES.ArrowFunctionExpression ||
+    node.type === AST_NODE_TYPES.FunctionExpression
+  )
+    return false;
+  return Object.entries(node).some(
+    ([key, value]: [string, unknown]) =>
+      key !== "parent" &&
+      (Array.isArray(value) ? value : [value]).some(
+        (child: unknown) => isNode(child) && containsObjectLiteral(child),
+      ),
+  );
+}
+
+function isNode(value: unknown): value is TSESTree.Node {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    typeof (value as { type?: unknown }).type === "string"
+  );
+}
+
 export const noImmediateReturn = createRule({
   name: "no-immediate-return",
   meta: {
@@ -66,8 +92,7 @@ export const noImmediateReturn = createRule({
           messageId: "immediate",
           data: { name: declarator.id.name },
           fix:
-            lostComments.length > 0 ||
-            init.type === AST_NODE_TYPES.ObjectExpression
+            lostComments.length > 0 || containsObjectLiteral(init)
               ? undefined
               : (fixer) =>
                   fixer.replaceTextRange(

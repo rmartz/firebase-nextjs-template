@@ -15,8 +15,8 @@ const TYPED_FILES = ["eslint-rules/**/*.ts", "src/**/*.{ts,tsx}", "*.{ts,tsx}"];
 
 // `no-restricted-syntax` selectors that statically enforce prose conventions
 // from AGENTS.md. ESLint does not merge this rule's array across config
-// objects (the last matching config wins), so the story and test blocks below
-// re-include these general selectors alongside their own additions.
+// objects (the last matching config wins), so the story and `*.test` blocks
+// below re-include these general selectors alongside their own additions.
 const noRestrictedSyntax = [
   {
     // "No function-style imports": `import("…")` in type position. (Dynamic
@@ -35,20 +35,8 @@ const noRestrictedSyntax = [
     selector: "CallExpression[callee.property.name='then']",
     message: "Use async/await, not `.then()` chains.",
   },
-];
-
-// Story files: "the only allowed default export is `export default meta`".
-const storyNoRestrictedSyntax = [
-  ...noRestrictedSyntax,
-  {
-    selector: "ExportDefaultDeclaration > :not(Identifier[name='meta'])",
-    message: "A story file's only default export is `export default meta`.",
-  },
-];
-
-// Test files: the general selectors plus the Vitest test conventions.
-const testNoRestrictedSyntax = [
-  ...noRestrictedSyntax,
+  // Vitest conventions. Kept in the shared list so they also cover stories
+  // (play functions) and test setup, not only `*.spec` files.
   {
     selector:
       "CallExpression[callee.name='test'], CallExpression[callee.object.name='test']",
@@ -58,6 +46,15 @@ const testNoRestrictedSyntax = [
     selector: "MemberExpression[property.name='toBeInTheDocument']",
     message:
       "Do not use `.toBeInTheDocument()` — use `.toBeDefined()` or check `.textContent`.",
+  },
+];
+
+// Story files: "the only allowed default export is `export default meta`".
+const storyNoRestrictedSyntax = [
+  ...noRestrictedSyntax,
+  {
+    selector: "ExportDefaultDeclaration > :not(Identifier[name='meta'])",
+    message: "A story file's only default export is `export default meta`.",
   },
 ];
 
@@ -146,7 +143,7 @@ export default tseslint.config(
     // metadata routes and generated images); Redux slice files keep their
     // reducer as the default export.
     files: [
-      "src/app/**/{default,error,forbidden,global-error,layout,loading,not-found,page,template,unauthorized}.{ts,tsx}",
+      "src/app/**/{default,error,forbidden,global-error,global-not-found,layout,loading,not-found,page,template,unauthorized}.{ts,tsx}",
       "src/app/**/{manifest,robots,sitemap}.ts",
       "src/app/**/{apple-icon,icon,opengraph-image,twitter-image}.{ts,tsx}",
       "src/**/*-slice.ts",
@@ -216,26 +213,13 @@ export default tseslint.config(
       "local/require-rtl-cleanup": "error",
     },
   },
-  // Test files get the general selectors plus the Vitest conventions. This
-  // block follows the general one so it wins for test files.
-  {
-    files: [
-      "eslint-rules/**/*.spec.ts",
-      "src/**/*.spec.{ts,tsx}",
-      "src/**/*.test.{ts,tsx}",
-      "src/**/*-tests/**/*.{ts,tsx}",
-    ],
-    rules: {
-      "no-restricted-syntax": ["error", ...testNoRestrictedSyntax],
-    },
-  },
   {
     // "Use the `.spec.ts` / `.spec.tsx` extension (not `.test.ts`)."
     files: ["**/*.test.{ts,tsx}"],
     rules: {
       "no-restricted-syntax": [
         "error",
-        ...testNoRestrictedSyntax,
+        ...noRestrictedSyntax,
         {
           selector: "Program",
           message: "Name test files `*.spec.ts(x)`, not `*.test.ts(x)`.",

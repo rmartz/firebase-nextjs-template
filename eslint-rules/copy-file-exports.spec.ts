@@ -6,6 +6,8 @@ ruleTester.run("copy-file-exports", copyFileExports, {
     "export const LEDGER_ROW_COPY = { title: 'Row' } as const;",
     "export const A_COPY = { a: 'a' } as const; export const B_COPY = { b: 'b' } as const;",
     "const shared = 'x'; export const A_COPY = { a: shared } as const;",
+    "export const A_COPY = { a: 'a' } as const; export type ACopy = typeof A_COPY;",
+    "export const A_COPY = { a: 'a' } as const; type ACopy = typeof A_COPY; export type { ACopy };",
     "type Kind = 'a' | 'b'; export const KIND_COPY = { a: 'A', b: 'B' } as const satisfies Record<Kind, string>;",
   ],
   invalid: [

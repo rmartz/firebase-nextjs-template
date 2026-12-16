@@ -44,6 +44,13 @@ export const copyFileExports = createRule({
       },
       ExportNamedDeclaration(node) {
         const { declaration } = node;
+        // Type exports (`export type FooCopy = typeof FOO_COPY`) carry no copy.
+        if (
+          node.exportKind === "type" ||
+          declaration?.type === AST_NODE_TYPES.TSTypeAliasDeclaration ||
+          declaration?.type === AST_NODE_TYPES.TSInterfaceDeclaration
+        )
+          return;
         const conforms =
           declaration?.type === AST_NODE_TYPES.VariableDeclaration &&
           declaration.kind === "const" &&

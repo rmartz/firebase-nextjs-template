@@ -37,7 +37,6 @@ function isReactRenderType(type: ts.Type): boolean {
   );
 }
 
-/** True for `forwardRef(…)` or `React.forwardRef(…)`, whose render takes `(props, ref)`. */
 /** True when a `forwardRef(...)` call wraps the function, possibly inside other wrappers such as `memo(...)`. */
 function isForwardRefCall(node: TSESTree.Node | null | undefined): boolean {
   if (node?.type !== AST_NODE_TYPES.CallExpression) return false;

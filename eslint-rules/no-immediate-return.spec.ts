@@ -24,6 +24,23 @@ ruleTester.run("no-immediate-return", noImmediateReturn, {
         "function f(n: number) { switch (n) { case 1: { return n * 2; } } return 0; }",
     },
     {
+      // An object literal nested in an array is not fixed either.
+      code: "interface Item { a: number } function f(): Item[] { const list = [{ a: 1, extra: 2 }]; return list; }",
+      errors: [{ messageId: "immediate" }],
+      output: null,
+    },
+    {
+      code: "interface Item { a: number } function f(c: boolean): Item { const x = c ? { a: 1, extra: 2 } : { a: 2 }; return x; }",
+      errors: [{ messageId: "immediate" }],
+      output: null,
+    },
+    {
+      // An object literal inside a nested function does not block the fix.
+      code: "function f() { const g = [1].map((n) => ({ n })); return g; }",
+      errors: [{ messageId: "immediate" }],
+      output: "function f() { return [1].map((n) => ({ n })); }",
+    },
+    {
       // Returned directly, an object literal would face excess-property
       // checks against the return type: reported, not fixed.
       code: "interface Foo { a: number } function f(): Foo {\n  const x = { a: 1, extra: 2 };\n  return x;\n}",
