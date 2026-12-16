@@ -34,17 +34,19 @@ export const requireRtlCleanup = createRule({
   },
   create(context) {
     let renderImport: TSESTree.ImportDeclaration | undefined;
+    // The local name `cleanup` is bound to, so a renamed import still counts.
+    let cleanupName = "cleanup";
     let cleansUp = false;
     return {
       CallExpression(node) {
         if (
           isCall(node, "afterEach") &&
           node.arguments[0]?.type === AST_NODE_TYPES.Identifier &&
-          node.arguments[0].name === "cleanup"
+          node.arguments[0].name === cleanupName
         )
           cleansUp = true;
         if (
-          isCall(node, "cleanup") &&
+          isCall(node, cleanupName) &&
           context.sourceCode
             .getAncestors(node)
             .some((ancestor) => isCall(ancestor, "afterEach"))
@@ -52,8 +54,15 @@ export const requireRtlCleanup = createRule({
           cleansUp = true;
       },
       ImportDeclaration(node) {
+        if (node.source.value !== "@testing-library/react") return;
+        for (const specifier of node.specifiers)
+          if (
+            specifier.type === AST_NODE_TYPES.ImportSpecifier &&
+            specifier.imported.type === AST_NODE_TYPES.Identifier &&
+            specifier.imported.name === "cleanup"
+          )
+            cleanupName = specifier.local.name;
         if (
-          node.source.value === "@testing-library/react" &&
           node.specifiers.some(
             (specifier) =>
               specifier.type === AST_NODE_TYPES.ImportSpecifier &&

@@ -142,10 +142,13 @@ export default tseslint.config(
     },
   },
   {
-    // Next.js requires a default export from its special route files; Redux
-    // slice files keep their reducer as the default export.
+    // Next.js requires a default export from its special files (routes,
+    // metadata routes and generated images); Redux slice files keep their
+    // reducer as the default export.
     files: [
-      "src/app/**/{default,error,global-error,layout,loading,not-found,page,template}.tsx",
+      "src/app/**/{default,error,forbidden,global-error,layout,loading,not-found,page,template,unauthorized}.{ts,tsx}",
+      "src/app/**/{manifest,robots,sitemap}.ts",
+      "src/app/**/{apple-icon,icon,opengraph-image,twitter-image}.{ts,tsx}",
       "src/**/*-slice.ts",
     ],
     rules: {
@@ -164,10 +167,10 @@ export default tseslint.config(
           patterns: [
             {
               regex:
-                "^(firebase|firebase-admin|@tanstack/react-query|react-redux|next/navigation)(/.*)?$|^@/(auth|hooks|lib/firebase|store)(/.*)?$",
+                "^(firebase|firebase-admin|@tanstack/react-query|react-redux|next/navigation)(/.*)?$|^@/(auth|hooks|lib/firebase|services|store)(/.*)?$",
               allowTypeImports: true,
               message:
-                "Stories use mock fixtures only: no Firebase, hooks, stores, providers or router.",
+                "Stories use mock fixtures only: no Firebase, data services, hooks, stores, providers or router.",
             },
           ],
         },

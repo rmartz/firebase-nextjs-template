@@ -91,7 +91,7 @@ When you add a rule or check:
 - **Source files**: Keep under ~200 lines (split at ~240). Large files should be split by logical concern. A **hard cap of 400 lines** is enforced by the eslint `max-lines` rule (`pnpm lint` / editor / the Lint CI job); the ~200/240 targets are what you aim for well under it, not the limit.
 - **Test files**: Keep under ~300 lines (split at ~360), **hard cap 600** (also eslint `max-lines`). Use `.spec.ts` / `.spec.tsx` extension (not `.test.ts`; enforced by eslint). When splitting, organize into a `{module}-tests/` directory with domain-specific files.
 - **Non-JS/TS files** (Markdown, scripts, config) are line-capped by `@rmartz/repo-hygiene`'s `file-caps` check (`pnpm run hygiene` / the **Repo Hygiene** workflow) — the eslint `max-lines` rule only covers `.ts`/`.tsx`. See [`.repo-hygiene.yml`](.repo-hygiene.yml) for the per-glob caps.
-- **Components**: A component file contains its primary component and props interface. A sub-component may be co-located in the same file if it owns no hooks, state, effects, or context, and is used only by the parent component in that file — e.g., a context wrapper, structural template, or props alias. A sub-component must be in its own file when any of these are true: it owns hooks, state, effects, or context; it is referenced from multiple parents; or it is substantial enough to warrant its own stories or tests (e.g., list items, row components, panels, form sections). All component props must be defined as an explicitly named interface (e.g., `interface UserListProps`), never inline in the function signature (`local/component-props-interface`).
+- **Components**: A component file contains its primary component and props interface. A sub-component may be co-located in the same file if it owns no hooks, state, effects, or context, and is used only by the parent component in that file — e.g., a context wrapper, structural template, or props alias. A sub-component must be in its own file when any of these are true: it owns hooks, state, effects, or context; it is referenced from multiple parents; or it is substantial enough to warrant its own stories or tests (e.g., list items, row components, panels, form sections). Props are a named interface (`local/component-props-interface`).
 - **Type files**: Convert large type files into barrel-exported directories with one file per logical domain.
 - Add a barrel `index.ts` when a component or module directory exposes a public API or already
   follows a barrel pattern; do not require one for every directory (e.g. ShadCN-generated
@@ -104,11 +104,11 @@ When you add a rule or check:
 ## Code Conventions
 
 - **Favor type inference.** Explicit generic type arguments (for example, `someFn<Foo>(...)`) are a code smell when TypeScript can infer them.
-- **No spurious variables** (`local/no-immediate-return`, auto-fixes). Do not assign a value to a variable only to immediately return it on the next line — return the expression directly instead.
+- **No spurious variables**: `local/no-immediate-return` (auto-fixes).
 - **No IIFEs** (enforced by eslint `no-restricted-syntax`). Extract the logic into a named helper or compute it with a plain expression.
 - **No function-style imports** (enforced by eslint: `@typescript-eslint/consistent-type-imports` + `no-restricted-syntax`). Use a module-level `import type { … } from "…"`, not inline `import("…").Type`. Dynamic `await import("…")` for conditional loading (e.g., Sentry) is still fine.
 - **No unnecessary helpers.** Do not extract logic into a helper function unless it separates significant logic or belongs in a different module. Three similar lines is better than a premature abstraction.
-- **Enums, constant objects, and `as const` value arrays** should be kept in alphabetical order to minimize merge conflicts. String enums and `as const` object keys are enforced by `local/alphabetical-members`, offered as an editor suggestion rather than an auto-fix. Exempt: enums with any implicit, numeric or computed member (their order sets their values) and objects with a spread. Where order is meaningful at runtime, disable the rule on that line with a reason.
+- **Enums, constant objects, and `as const` value arrays** stay in alphabetical order to minimize merge conflicts: `local/alphabetical-members` (editor suggestion) covers string enums and `as const` object keys. Where order is meaningful at runtime, disable it on that line with a reason.
 - **Inside `src/`, import through the `@/` alias, never a relative path** (`local/no-relative-imports`, auto-fixes). Stylesheets such as `./globals.css` are the exception. Code outside `src/` (`eslint-rules/`, `scripts/`) has no alias and keeps relative imports.
 - **Value sets: default to a structural string union or `as const` array over an `enum`.** For a fixed set of named values, use a union (`type Status = "active" | "inactive"`); when the values are also needed at runtime (validation, iteration) use an `as const` array and derive the type (`const STATUSES = ["active", "inactive"] as const; type Status = (typeof STATUSES)[number]`). Both stay **structural**, so values that cross a serialization boundary — Firebase documents, API payloads, query params — assign without a cast, and they emit ~no runtime. Reserve an `enum` for **internal-only** state you iterate as a unit and never serialize raw: a string `enum` is **nominal** (it rejects the underlying literal, forcing a cast at every serialization boundary) and a plain `enum` ships a runtime object (`const enum` is unavailable under `isolatedModules`). The deciding question is the serialization boundary — does the value cross a wire/persistence boundary? → structural union / `as const`; an internal-only set you iterate? → an `enum` is fine. Export new unions / `as const` arrays from the module barrel (the directory-level `index.ts` when one exists or is required by the barrel rule above).
 
@@ -127,7 +127,7 @@ When you add a rule or check:
   Existing hardcoded strings elsewhere in the codebase are technical debt to be migrated over
   time; this rule does not require unrelated cleanup.
 
-- Copy files export a single `as const` object named `{SCOPE}_COPY` (e.g., `HOME_PAGE_COPY`, `USER_PROFILE_COPY`; enforced by `local/copy-file-exports`).
+- Each export of a copy file is an `as const` object named `{SCOPE}_COPY`, e.g. `HOME_PAGE_COPY` (`local/copy-file-exports`).
 
 ## Documentation
 
@@ -229,7 +229,7 @@ MCP-specific work.
 
 - Story files are co-located with their component: `ComponentName.stories.tsx`.
 - When adding or modifying a UI component, add or update its Storybook story to cover key visual states.
-- Stories should use mock data fixtures — never import from Firebase or depend on runtime providers (QueryClient, Redux store, Next.js router). Enforced by eslint `no-restricted-imports` in `*.stories.tsx` (type imports are allowed).
+- Stories use mock data fixtures; importing Firebase, data services, hooks, stores or runtime providers is blocked by `no-restricted-imports` in `*.stories.tsx`.
 - Components that are too hook-dependent to render in isolation should use a presentational split: extract rendering into a `ComponentNameView` that accepts callbacks, and keep the original as a thin wrapper that wires up hooks.
 
 ## Component Tests

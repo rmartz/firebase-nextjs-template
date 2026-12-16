@@ -11,7 +11,8 @@ A rule here is the favored way to stop a recurring review comment (see
   `createRule` (`create-rule.ts`), with its spec beside it as `<rule-name>.spec.ts`.
   Register it in `index.ts` (alphabetical) and enable it in `/eslint.config.js`,
   scoped with `files`.
-- Name the rule for what it forbids or requires: usually `no-…` or `require-…`, or the convention it keeps (`alphabetical-members`). The rule's
+- Name the rule for what it forbids or requires: usually `no-…` or
+  `require-…`, or the convention it keeps (`alphabetical-members`). The rule's
   doc comment says **why** the pattern is a problem; its message says what to do
   instead, in one or two sentences.
 - Prefer the syntax tree; reach for type information

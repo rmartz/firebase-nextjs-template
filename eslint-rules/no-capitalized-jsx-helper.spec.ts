@@ -19,6 +19,11 @@ ruleTester.run("no-capitalized-jsx-helper", noCapitalizedJsxHelper, {
       filename,
     },
     {
+      // forwardRef nested in another wrapper still takes `(props, ref)`.
+      code: "import { forwardRef, memo } from 'react'; interface InputProps { a: number } const Input = memo(forwardRef<HTMLInputElement, InputProps>((props, ref) => <input ref={ref} />));",
+      filename,
+    },
+    {
       code: "function Total(a: number, b: number) { return a + b; } Total(1, 2);",
       filename,
     },

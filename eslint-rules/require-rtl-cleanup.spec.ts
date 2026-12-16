@@ -8,6 +8,7 @@ ruleTester.run("require-rtl-cleanup", requireRtlCleanup, {
   valid: [
     `${imports} afterEach(cleanup);`,
     `${imports} afterEach(() => { cleanup(); });`,
+    'import { cleanup as rtlCleanup, render } from "@testing-library/react"; import { afterEach } from "vitest"; afterEach(rtlCleanup);',
     'import { screen } from "@testing-library/react";',
     'import { render } from "./render";',
   ],
