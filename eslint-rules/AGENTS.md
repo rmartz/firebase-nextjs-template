@@ -17,7 +17,8 @@ A rule here is the favored way to stop a recurring review comment (see
   instead, in one or two sentences.
 - Prefer the syntax tree; reach for type information
   (`ESLintUtils.getParserServices`) only when the syntax alone would misfire,
-  such as `toLocaleString()` on a `Date` versus on a number.
+  such as `String(x)`, where only the type says whether `x` may be `undefined`
+  (`no-nullish-string-conversion`).
 - Add an auto-fix (`fixable: "code"`) whenever the correction is mechanical and
   safe. Skip the fix, but still report, when it could lose a comment or change
   behavior; offer it as an editor suggestion (`hasSuggestions`) instead when a
@@ -26,7 +27,7 @@ A rule here is the favored way to stop a recurring review comment (see
   live in `jsx-functions.ts`; reuse them instead of re-deriving.
 - Files here are TypeScript that Node runs directly (type stripping), so imports
   use the `.ts` extension and only erasable syntax is allowed: no `enum`, no
-  `namespace`, no parameter properties.
+  `namespace`, no parameter properties (blocked by `no-restricted-syntax`).
 
 ## Testing a Rule
 

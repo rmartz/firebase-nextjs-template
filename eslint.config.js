@@ -155,7 +155,7 @@ export default tseslint.config(
   {
     // Stories render from mock fixtures alone: no Firebase, hooks, stores or
     // runtime providers (type imports are fine).
-    files: ["src/**/*.stories.tsx"],
+    files: ["src/**/*.stories.{ts,tsx}"],
     rules: {
       "no-restricted-exports": "off",
       "no-restricted-imports": [
@@ -173,6 +173,24 @@ export default tseslint.config(
         },
       ],
       "no-restricted-syntax": ["error", ...storyNoRestrictedSyntax],
+    },
+  },
+  {
+    // eslint.config.js imports eslint-rules/ through Node's type stripping,
+    // which rejects TypeScript syntax that emits code: lint would crash at
+    // config load instead of reporting it.
+    files: ["eslint-rules/**/*.ts"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        ...noRestrictedSyntax,
+        {
+          selector:
+            "TSEnumDeclaration, TSModuleDeclaration[declare!=true], TSParameterProperty",
+          message:
+            "eslint-rules/ runs under Node type stripping: no `enum`, `namespace` or parameter properties.",
+        },
+      ],
     },
   },
   // This repository's own rules (eslint-rules/, registered as `local/*`). Each
@@ -260,7 +278,7 @@ export default tseslint.config(
   },
   // Storybook stories use loose patterns; skip strict type checking
   {
-    files: ["src/**/*.stories.tsx"],
+    files: ["src/**/*.stories.{ts,tsx}"],
     rules: {
       "@typescript-eslint/no-unsafe-assignment": "off",
       "@typescript-eslint/no-unsafe-member-access": "off",

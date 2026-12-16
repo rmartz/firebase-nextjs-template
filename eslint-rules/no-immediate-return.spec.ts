@@ -18,10 +18,22 @@ ruleTester.run("no-immediate-return", noImmediateReturn, {
       output: "function f() { return 1 + 2; }",
     },
     {
-      code: "function f(n: number) { switch (n) { case 1: { let x = n * 2; return x; } } return 0; }",
+      code: "function f(n: number) { switch (n) { case 1: { const x = n * 2; return x; } } return 0; }",
       errors: [{ messageId: "immediate" }],
       output:
         "function f(n: number) { switch (n) { case 1: { return n * 2; } } return 0; }",
+    },
+    {
+      // A `let` widens literal types: reported, not fixed.
+      code: 'function f() { let mode = "a"; return mode; }',
+      errors: [{ messageId: "immediate" }],
+      output: null,
+    },
+    {
+      // The variable names the function: reported, not fixed.
+      code: "function f() { const Wrapped = () => 1; return Wrapped; }",
+      errors: [{ messageId: "immediate" }],
+      output: null,
     },
     {
       // An object literal nested in an array is not fixed either.

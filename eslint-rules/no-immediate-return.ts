@@ -10,8 +10,17 @@ import { createRule } from "./create-rule.ts";
  * auto-fixes when no comment would be lost. An initializer containing an object
  * literal (bare, or inside an array, conditional, `as`, …) is reported but not
  * fixed: returned directly it becomes subject to excess-property checks against
- * the return type, which the variable avoided.
+ * the return type, which the variable avoided. A `let` is not fixed either
+ * (it widens literal types, so returning the initializer would narrow the
+ * inferred return type), nor is a function or class (the variable names it).
  */
+/** Initializers that take their `name` from the variable they are bound to. */
+const NAMED_BY_BINDING = new Set<string>([
+  AST_NODE_TYPES.ArrowFunctionExpression,
+  AST_NODE_TYPES.ClassExpression,
+  AST_NODE_TYPES.FunctionExpression,
+]);
+
 /** True when an object literal appears in `node` outside any nested function. */
 function containsObjectLiteral(node: TSESTree.Node): boolean {
   if (node.type === AST_NODE_TYPES.ObjectExpression) return true;
@@ -92,7 +101,10 @@ export const noImmediateReturn = createRule({
           messageId: "immediate",
           data: { name: declarator.id.name },
           fix:
-            lostComments.length > 0 || containsObjectLiteral(init)
+            lostComments.length > 0 ||
+            statement.kind === "let" ||
+            NAMED_BY_BINDING.has(init.type) ||
+            containsObjectLiteral(init)
               ? undefined
               : (fixer) =>
                   fixer.replaceTextRange(

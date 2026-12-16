@@ -82,7 +82,7 @@ When you add a rule or check:
 
 - Strict mode throughout. No `any` types. No `@ts-ignore`.
 - Do not use `null` unless required for API compatibility or when explicitly distinguishing `null` from `undefined`. Prefer `undefined` for absent/optional values throughout the codebase.
-- Prefer explicit `interface` names scoped to their component (e.g., `interface UserProfileCardProps` not `interface Props`). For component props, `local/component-props-interface` blocks inline object types and a bare `Props`; scoping the name to the component is by convention.
+- Prefer explicit `interface` names scoped to their component (e.g., `interface UserProfileCardProps` not `interface Props`).
 - `String()` on a value that may be `null`/`undefined` is blocked (`local/no-nullish-string-conversion`): it would produce the text "null" or "undefined". Handle the missing case first.
 - Use `async/await`, not `.then()` chains (enforced by eslint).
 
@@ -127,7 +127,7 @@ When you add a rule or check:
   Existing hardcoded strings elsewhere in the codebase are technical debt to be migrated over
   time; this rule does not require unrelated cleanup.
 
-- Each export of a copy file is an `as const` object named `{SCOPE}_COPY`, e.g. `HOME_PAGE_COPY` (`local/copy-file-exports`).
+- Copy files export a single `as const` object named `{SCOPE}_COPY`, e.g. `HOME_PAGE_COPY`; the shape of each value export is enforced by `local/copy-file-exports`.
 
 ## Documentation
 
@@ -229,7 +229,7 @@ MCP-specific work.
 
 - Story files are co-located with their component: `ComponentName.stories.tsx`.
 - When adding or modifying a UI component, add or update its Storybook story to cover key visual states.
-- Stories use mock data fixtures; importing Firebase, data services, hooks, stores or runtime providers is blocked by `no-restricted-imports` in `*.stories.tsx`.
+- Stories use mock data fixtures and never depend on runtime providers (QueryClient, Redux store, Next.js router), even through a component they render: use its `…View` instead. Direct imports of Firebase, data services, hooks, stores or providers are blocked by `no-restricted-imports` in story files.
 - Components that are too hook-dependent to render in isolation should use a presentational split: extract rendering into a `ComponentNameView` that accepts callbacks, and keep the original as a thin wrapper that wires up hooks.
 
 ## Component Tests
