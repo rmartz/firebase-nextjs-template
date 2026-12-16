@@ -3,7 +3,7 @@ import { describe, it, expect, vi, afterEach, type Mock } from "vitest";
 import { cleanup, renderHook, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { DatabaseReference, DataSnapshot } from "firebase/database";
-import { useRealtimeValue } from "./use-realtime-value";
+import { useRealtimeValue } from "@/hooks/use-realtime-value";
 
 afterEach(cleanup);
 

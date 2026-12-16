@@ -3,7 +3,7 @@ import { describe, it, expect, vi, afterEach, type Mock } from "vitest";
 import { cleanup, renderHook, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { DocumentReference, DocumentSnapshot } from "firebase/firestore";
-import { useFirestoreDocument } from "./use-firestore-document";
+import { useFirestoreDocument } from "@/hooks/use-firestore-document";
 
 afterEach(cleanup);
 

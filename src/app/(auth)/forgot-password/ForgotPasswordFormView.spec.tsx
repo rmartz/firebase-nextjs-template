@@ -3,8 +3,8 @@ import { render, screen, fireEvent, cleanup } from "@testing-library/react";
 import {
   ForgotPasswordFormView,
   type ForgotPasswordFormViewProps,
-} from "./ForgotPasswordFormView";
-import { FORGOT_PASSWORD_COPY } from "./copy";
+} from "@/app/(auth)/forgot-password/ForgotPasswordFormView";
+import { FORGOT_PASSWORD_COPY } from "@/app/(auth)/forgot-password/copy";
 
 afterEach(cleanup);
 

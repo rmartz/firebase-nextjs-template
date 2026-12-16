@@ -110,6 +110,7 @@ updates:
           - "eslint"
           - "eslint-*"
           - "@eslint/*"
+          - "@typescript-eslint/*"
           - "typescript-eslint"
       # Group only minor and patch bumps into one PR per dependency type. Major
       # bumps match no group and so are raised as individual PRs, isolating the

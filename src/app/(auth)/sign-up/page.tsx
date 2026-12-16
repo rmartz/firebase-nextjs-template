@@ -4,8 +4,8 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import type { FirebaseError } from "firebase/app";
 import { createSession, signUp } from "@/auth";
-import { SIGN_UP_COPY } from "./copy";
-import { SignUpFormView } from "./SignUpFormView";
+import { SIGN_UP_COPY } from "@/app/(auth)/sign-up/copy";
+import { SignUpFormView } from "@/app/(auth)/sign-up/SignUpFormView";
 
 export default function SignUpPage() {
   const router = useRouter();

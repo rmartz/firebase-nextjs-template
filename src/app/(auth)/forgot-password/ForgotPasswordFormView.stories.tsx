@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { fn } from "storybook/test";
-import { ForgotPasswordFormView } from "./ForgotPasswordFormView";
-import { FORGOT_PASSWORD_COPY } from "./copy";
+import { ForgotPasswordFormView } from "@/app/(auth)/forgot-password/ForgotPasswordFormView";
+import { FORGOT_PASSWORD_COPY } from "@/app/(auth)/forgot-password/copy";
 
 const meta = {
   title: "Auth/ForgotPasswordForm",

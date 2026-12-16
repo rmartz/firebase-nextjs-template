@@ -95,6 +95,7 @@ project-root/
 │   ├── environments.yml        # Active environment list
 │   ├── preview.yml             # Public env config for preview (staging)
 │   └── production.yml          # Public env config for production
+├── eslint-rules/               # Local ESLint plugin: repo rules + RuleTester specs
 ├── scripts/
 │   ├── validate-config.mjs     # Validates deployment YAMLs against schema
 │   └── update-config.sh        # Update a deployment YAML (optionally sync to Vercel)

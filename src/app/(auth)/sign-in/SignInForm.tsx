@@ -4,10 +4,10 @@ import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import type { FirebaseError } from "firebase/app";
 import { createSession, signIn } from "@/auth";
-import { SIGN_IN_COPY } from "./copy";
-import { SignInFormView } from "./SignInFormView";
+import { SIGN_IN_COPY } from "@/app/(auth)/sign-in/copy";
+import { SignInFormView } from "@/app/(auth)/sign-in/SignInFormView";
 
-export default function SignInForm() {
+export function SignInForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [email, setEmail] = useState("");

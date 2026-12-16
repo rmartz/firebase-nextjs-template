@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { FORGOT_PASSWORD_COPY } from "./copy";
+import { FORGOT_PASSWORD_COPY } from "@/app/(auth)/forgot-password/copy";
 
 export interface ForgotPasswordFormViewProps {
   email: string;

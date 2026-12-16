@@ -1,7 +1,10 @@
 import { describe, it, expect, afterEach, vi } from "vitest";
 import { render, screen, fireEvent, cleanup } from "@testing-library/react";
-import { SignInFormView, type SignInFormViewProps } from "./SignInFormView";
-import { SIGN_IN_COPY } from "./copy";
+import {
+  SignInFormView,
+  type SignInFormViewProps,
+} from "@/app/(auth)/sign-in/SignInFormView";
+import { SIGN_IN_COPY } from "@/app/(auth)/sign-in/copy";
 
 afterEach(cleanup);
 

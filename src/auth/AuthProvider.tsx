@@ -28,11 +28,10 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(getClientAuth(), (firebaseUser) => {
+    return onAuthStateChanged(getClientAuth(), (firebaseUser) => {
       setUser(firebaseUser);
       setLoading(false);
     });
-    return unsubscribe;
   }, []);
 
   return (
