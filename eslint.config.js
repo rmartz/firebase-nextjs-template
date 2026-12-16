@@ -1,9 +1,65 @@
+import path from "node:path";
+
 import js from "@eslint/js";
 import globals from "globals";
 import tseslint from "typescript-eslint";
 import reactHooks from "eslint-plugin-react-hooks";
 import storybook from "eslint-plugin-storybook";
 import boundaries from "eslint-plugin-boundaries";
+
+import { localPlugin } from "./eslint-rules/index.ts";
+
+// Typed TypeScript sources: the app, this repo's own ESLint rules, and root
+// config files.
+const TYPED_FILES = ["eslint-rules/**/*.ts", "src/**/*.{ts,tsx}", "*.{ts,tsx}"];
+
+// `no-restricted-syntax` selectors that statically enforce prose conventions
+// from AGENTS.md. ESLint does not merge this rule's array across config
+// objects (the last matching config wins), so the story and test blocks below
+// re-include these general selectors alongside their own additions.
+const noRestrictedSyntax = [
+  {
+    // "No function-style imports": `import("…")` in type position. (Dynamic
+    // `await import("…")` for a value is not a TSImportType node.)
+    selector: "TSImportType",
+    message:
+      'No function-style imports: use a module-level `import type { … } from "…"`, not `import("…")` in type position.',
+  },
+  {
+    selector:
+      "CallExpression[callee.type='FunctionExpression'], CallExpression[callee.type='ArrowFunctionExpression']",
+    message:
+      "No IIFEs: extract the logic into a named helper or compute it with a plain expression.",
+  },
+  {
+    selector: "CallExpression[callee.property.name='then']",
+    message: "Use async/await, not `.then()` chains.",
+  },
+];
+
+// Story files: "the only allowed default export is `export default meta`".
+const storyNoRestrictedSyntax = [
+  ...noRestrictedSyntax,
+  {
+    selector: "ExportDefaultDeclaration > :not(Identifier[name='meta'])",
+    message: "A story file's only default export is `export default meta`.",
+  },
+];
+
+// Test files: the general selectors plus the Vitest test conventions.
+const testNoRestrictedSyntax = [
+  ...noRestrictedSyntax,
+  {
+    selector:
+      "CallExpression[callee.name='test'], CallExpression[callee.object.name='test']",
+    message: "Use `describe`/`it` from Vitest, not `test()`.",
+  },
+  {
+    selector: "MemberExpression[property.name='toBeInTheDocument']",
+    message:
+      "Do not use `.toBeInTheDocument()` — use `.toBeDefined()` or check `.textContent`.",
+  },
+];
 
 export default tseslint.config(
   {
@@ -23,7 +79,7 @@ export default tseslint.config(
   },
   js.configs.recommended,
   {
-    files: ["src/**/*.{ts,tsx}", "*.{ts,tsx}"],
+    files: TYPED_FILES,
     extends: [
       ...tseslint.configs.strictTypeChecked,
       ...tseslint.configs.stylisticTypeChecked,
@@ -51,10 +107,11 @@ export default tseslint.config(
       "react-hooks/exhaustive-deps": "error",
     },
   },
-  // Statically enforce the AGENTS.md "Code Conventions" that were previously only
-  // caught by /review. All core ESLint / typescript-eslint — no new dependency.
+  // Statically enforce the AGENTS.md "Code Conventions" that were previously
+  // only caught in review. See "Preventing Recurrence" in AGENTS.md before
+  // adding prose for a pattern a rule could catch instead.
   {
-    files: ["src/**/*.{ts,tsx}", "*.{ts,tsx}"],
+    files: TYPED_FILES,
     rules: {
       // "No function-style imports": prefer module-level `import type`.
       "@typescript-eslint/consistent-type-imports": [
@@ -62,31 +119,123 @@ export default tseslint.config(
         { prefer: "type-imports", fixStyle: "separate-type-imports" },
       ],
       "@typescript-eslint/no-import-type-side-effects": "error",
-      "no-restricted-syntax": [
+      "no-restricted-syntax": ["error", ...noRestrictedSyntax],
+    },
+  },
+  {
+    files: ["src/**/*.{ts,tsx}"],
+    rules: {
+      // "Use named exports, not default exports": Next.js special files,
+      // Redux slices and the story `meta` (blocks below) are the exceptions.
+      "no-restricted-exports": [
         "error",
         {
-          selector: "TSImportType",
-          message:
-            'No function-style imports: use a module-level `import type { … } from "…"`, not `import("…")` in type position.',
+          restrictDefaultExports: {
+            defaultFrom: true,
+            direct: true,
+            named: true,
+            namedFrom: true,
+            namespaceFrom: true,
+          },
         },
+      ],
+    },
+  },
+  {
+    // Next.js requires a default export from its special route files; Redux
+    // slice files keep their reducer as the default export.
+    files: [
+      "src/app/**/{default,error,global-error,layout,loading,not-found,page,template}.tsx",
+      "src/**/*-slice.ts",
+    ],
+    rules: {
+      "no-restricted-exports": "off",
+    },
+  },
+  {
+    // Stories render from mock fixtures alone: no Firebase, hooks, stores or
+    // runtime providers (type imports are fine).
+    files: ["src/**/*.stories.tsx"],
+    rules: {
+      "no-restricted-exports": "off",
+      "no-restricted-imports": [
+        "error",
         {
-          selector:
-            "CallExpression[callee.type='FunctionExpression'], CallExpression[callee.type='ArrowFunctionExpression']",
-          message:
-            "No IIFEs: extract the logic into a named helper or compute it with a plain expression.",
+          patterns: [
+            {
+              regex:
+                "^(firebase|firebase-admin|@tanstack/react-query|react-redux|next/navigation)(/.*)?$|^@/(auth|hooks|lib/firebase|store)(/.*)?$",
+              allowTypeImports: true,
+              message:
+                "Stories use mock fixtures only: no Firebase, hooks, stores, providers or router.",
+            },
+          ],
         },
+      ],
+      "no-restricted-syntax": ["error", ...storyNoRestrictedSyntax],
+    },
+  },
+  // This repository's own rules (eslint-rules/, registered as `local/*`). Each
+  // one turns a piece of recurring review feedback into a lint error.
+  {
+    files: TYPED_FILES,
+    plugins: { local: localPlugin },
+    rules: {
+      "local/alphabetical-members": "error",
+      "local/component-props-interface": "error",
+      "local/no-capitalized-jsx-helper": "error",
+      "local/no-immediate-return": "error",
+      "local/no-nullish-string-conversion": "error",
+      "local/no-screaming-case-jsx": "error",
+    },
+  },
+  {
+    files: ["src/**/*.{ts,tsx}"],
+    plugins: { local: localPlugin },
+    rules: {
+      "local/no-relative-imports": [
+        "error",
+        { aliasRoot: path.join(import.meta.dirname, "src") },
+      ],
+    },
+  },
+  {
+    files: ["src/**/copy.ts", "src/**/*.copy.ts"],
+    plugins: { local: localPlugin },
+    rules: {
+      "local/copy-file-exports": "error",
+    },
+  },
+  {
+    files: ["src/**/*.spec.{ts,tsx}"],
+    plugins: { local: localPlugin },
+    rules: {
+      "local/require-rtl-cleanup": "error",
+    },
+  },
+  // Test files get the general selectors plus the Vitest conventions. This
+  // block follows the general one so it wins for test files.
+  {
+    files: [
+      "eslint-rules/**/*.spec.ts",
+      "src/**/*.spec.{ts,tsx}",
+      "src/**/*.test.{ts,tsx}",
+      "src/**/*-tests/**/*.{ts,tsx}",
+    ],
+    rules: {
+      "no-restricted-syntax": ["error", ...testNoRestrictedSyntax],
+    },
+  },
+  {
+    // "Use the `.spec.ts` / `.spec.tsx` extension (not `.test.ts`)."
+    files: ["**/*.test.{ts,tsx}"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        ...testNoRestrictedSyntax,
         {
-          selector: "CallExpression[callee.property.name='then']",
-          message: "Use async/await, not `.then()` chains.",
-        },
-        {
-          selector: "CallExpression[callee.name='test']",
-          message: "Use `it()` from Vitest, not `test()`.",
-        },
-        {
-          selector: "CallExpression[callee.property.name='toBeInTheDocument']",
-          message:
-            "Do not use `.toBeInTheDocument()` — use `.toBeDefined()` or check `.textContent`.",
+          selector: "Program",
+          message: "Name test files `*.spec.ts(x)`, not `*.test.ts(x)`.",
         },
       ],
     },

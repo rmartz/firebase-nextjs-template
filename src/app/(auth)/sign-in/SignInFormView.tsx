@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { SIGN_IN_COPY } from "./copy";
+import { SIGN_IN_COPY } from "@/app/(auth)/sign-in/copy";
 
 export interface SignInFormViewProps {
   email: string;

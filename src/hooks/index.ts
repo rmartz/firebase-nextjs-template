@@ -1,2 +1,2 @@
-export { useFirestoreDocument } from "./use-firestore-document";
-export { useRealtimeValue } from "./use-realtime-value";
+export { useFirestoreDocument } from "@/hooks/use-firestore-document";
+export { useRealtimeValue } from "@/hooks/use-realtime-value";

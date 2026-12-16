@@ -3,8 +3,8 @@
 import { useState } from "react";
 import type { FirebaseError } from "firebase/app";
 import { sendPasswordReset } from "@/auth";
-import { FORGOT_PASSWORD_COPY } from "./copy";
-import { ForgotPasswordFormView } from "./ForgotPasswordFormView";
+import { FORGOT_PASSWORD_COPY } from "@/app/(auth)/forgot-password/copy";
+import { ForgotPasswordFormView } from "@/app/(auth)/forgot-password/ForgotPasswordFormView";
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("");

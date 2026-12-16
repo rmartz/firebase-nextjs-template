@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { fn } from "storybook/test";
-import { SignUpFormView } from "./SignUpFormView";
-import { SIGN_UP_COPY } from "./copy";
+import { SignUpFormView } from "@/app/(auth)/sign-up/SignUpFormView";
+import { SIGN_UP_COPY } from "@/app/(auth)/sign-up/copy";
 
 const meta = {
   title: "Auth/SignUpForm",
