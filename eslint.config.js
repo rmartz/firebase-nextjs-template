@@ -15,8 +15,9 @@ const TYPED_FILES = ["eslint-rules/**/*.ts", "src/**/*.{ts,tsx}", "*.{ts,tsx}"];
 
 // `no-restricted-syntax` selectors that statically enforce prose conventions
 // from AGENTS.md. ESLint does not merge this rule's array across config
-// objects (the last matching config wins), so the story and `*.test` blocks
-// below re-include these general selectors alongside their own additions.
+// objects (the last matching config wins), so the story, `eslint-rules/` and
+// `*.test` blocks below re-include these general selectors alongside their own
+// additions.
 const noRestrictedSyntax = [
   {
     // "No function-style imports": `import("…")` in type position. (Dynamic
@@ -147,6 +148,8 @@ export default tseslint.config(
       "src/app/**/{manifest,robots,sitemap}.ts",
       "src/app/**/{apple-icon,icon,opengraph-image,twitter-image}.{ts,tsx}",
       "src/**/*-slice.ts",
+      // Ambient module typings (`declare module "*.svg"`) default-export.
+      "src/**/*.d.ts",
     ],
     rules: {
       "no-restricted-exports": "off",
@@ -278,7 +281,7 @@ export default tseslint.config(
   },
   // Storybook stories use loose patterns; skip strict type checking
   {
-    files: ["src/**/*.stories.{ts,tsx}"],
+    files: ["src/**/*.stories.tsx"],
     rules: {
       "@typescript-eslint/no-unsafe-assignment": "off",
       "@typescript-eslint/no-unsafe-member-access": "off",

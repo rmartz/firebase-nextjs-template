@@ -52,6 +52,7 @@ project-root/
 │   ├── actions/setup/          # Composite action: pnpm + Node.js + install
 │   └── workflows/              # CI workflows
 ├── docs/                       # Feature documentation
+├── eslint-rules/               # Local ESLint plugin: repo rules + RuleTester specs
 ├── package.json
 ├── tsconfig.json
 ├── next.config.ts
@@ -127,10 +128,11 @@ The file extension convention (`.spec.ts` vs `.spec.tsx`) determines which proje
 
 Flat config (`eslint.config.js`) with:
 
-- `typescript-eslint` strict + stylistic type-checked rules for `src/**/*.{ts,tsx}`
+- `typescript-eslint` strict + stylistic type-checked rules for `src/`, `eslint-rules/` and root `*.{ts,tsx}` files
 - `react-hooks` plugin (rules-of-hooks + exhaustive-deps as errors)
 - `eslint-plugin-storybook` flat/recommended
-- Relaxed rules for test files (`*.test.ts`) and story files (`*.stories.tsx`)
+- The `local` plugin (`eslint-rules/`): this repo's own rules, which turn AGENTS.md conventions into lint errors. See [the lint rules subsystem](docs/subsystems/lint-rules.md) and "Preventing Recurrence" in AGENTS.md
+- Relaxed type-safety rules for spec files (`*.spec.ts(x)`) and story files (`*.stories.tsx`); `*.test.ts(x)` files are rejected in favor of `*.spec.ts(x)`
 - Ignored: `dist/`, `node_modules/`, `.next/`, `storybook-static/`, `.storybook/`, `src/components/ui/`
 
 ## CI/CD Pipeline

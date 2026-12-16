@@ -82,7 +82,7 @@ When you add a rule or check:
 
 - Strict mode throughout. No `any` types. No `@ts-ignore`.
 - Do not use `null` unless required for API compatibility or when explicitly distinguishing `null` from `undefined`. Prefer `undefined` for absent/optional values throughout the codebase.
-- Prefer explicit `interface` names scoped to their component (e.g., `interface UserProfileCardProps` not `interface Props`).
+- Name a props interface for its component, e.g. `UserProfileCardProps` (`local/component-props-interface` rejects inline types and a bare `Props`).
 - `String()` on a value that may be `null`/`undefined` is blocked (`local/no-nullish-string-conversion`): it would produce the text "null" or "undefined". Handle the missing case first.
 - Use `async/await`, not `.then()` chains (enforced by eslint).
 
@@ -96,10 +96,8 @@ When you add a rule or check:
 - Add a barrel `index.ts` when a component or module directory exposes a public API or already
   follows a barrel pattern; do not require one for every directory (e.g. ShadCN-generated
   `src/components/ui/` has no barrel by convention).
-- Use named exports, not default exports (except for Next.js pages, Redux slices, and
-  Storybook story files, where the only allowed default export is the required
-  `export default meta`; stories and components must remain named exports). Enforced by
-  eslint `no-restricted-exports`, scoped off for Next.js special files and `*-slice.ts`.
+- Named exports only (`no-restricted-exports`); the exceptions are Next.js special
+  files, Redux slices and a story's required `export default meta`.
 
 ## Code Conventions
 

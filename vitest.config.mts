@@ -16,11 +16,21 @@ export default defineConfig({
         test: {
           name: "node",
           environment: "node",
-          include: ["eslint-rules/**/*.spec.ts", "src/**/*.spec.ts"],
+          include: ["src/**/*.spec.ts"],
           exclude: ["src/hooks/**/*.spec.ts"],
         },
         resolve: {
           alias: { "@": path.resolve(import.meta.dirname, "./src") },
+        },
+      },
+      {
+        test: {
+          name: "eslint-rules",
+          environment: "node",
+          include: ["eslint-rules/**/*.spec.ts"],
+          // Each spec's first case builds a typed TypeScript program
+          // (including @types/react), which can pass 5s on a cold run.
+          testTimeout: 15_000,
         },
       },
       {

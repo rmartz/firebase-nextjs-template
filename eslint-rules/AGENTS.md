@@ -37,7 +37,7 @@ A rule here is the favored way to stop a recurring review comment (see
 - Cover the pattern's common shapes as `invalid` cases (with `output` for the
   auto-fix, or `output: null` where none is offered), and the near misses it must
   leave alone as `valid` cases.
-- Specs run in Vitest's `node` project: `pnpm exec vitest run eslint-rules`.
+- Specs run in Vitest's `eslint-rules` project: `pnpm exec vitest run --project eslint-rules`.
 
 ## Enabling a Rule
 

@@ -19,8 +19,8 @@ enforces each convention; the rule is the source of truth.
 - **`eslint.config.js`** configures core ESLint, typescript-eslint and the
   installed plugins. Shared `no-restricted-syntax` selectors (no IIFEs, no
   `.then()`, no inline `import("…")` types, no `test()`, no
-  `.toBeInTheDocument()`) are defined once and re-spread into the story and
-  `*.test` blocks, because ESLint does not merge that rule's array across
+  `.toBeInTheDocument()`) are defined once and re-spread into the story,
+  `eslint-rules/` and `*.test` blocks, because ESLint does not merge that rule's array across
   config objects. Default exports are blocked (`no-restricted-exports`) except
   in Next.js special files, `*-slice.ts` and the story `meta`; stories may not
   import Firebase, data services, hooks, stores or providers; `*.test.ts(x)`
@@ -28,7 +28,7 @@ enforces each convention; the rule is the source of truth.
 - **`eslint-rules/`** is the `local` plugin: TypeScript rules that Node runs
   directly (type stripping, hence `allowImportingTsExtensions` in
   `tsconfig.json`), built with typescript-eslint's `RuleCreator`. Each rule has a
-  `RuleTester` spec run by Vitest's `node` project. See
+  `RuleTester` spec run by Vitest's `eslint-rules` project. See
   [its AGENTS.md](../../eslint-rules/AGENTS.md) for how to write and test one.
 
 ## Local rules
