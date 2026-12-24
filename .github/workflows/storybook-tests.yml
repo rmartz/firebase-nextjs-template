@@ -29,7 +29,7 @@ permissions:
 
 jobs:
   storybook-tests:
-    uses: rmartz/storybook-ci/.github/workflows/storybook-tests.yml@d7a938e20e64303c8c743972cf919396ef8d363b # v3.2.0
+    uses: rmartz/storybook-ci/.github/workflows/storybook-tests.yml@026db508814a541c48314790f1073953952cd30a # v3.2.1
     with:
       # This repo runs its story suite through a dedicated Vitest config
       # (vitest.storybook.config.ts) rather than a `storybook` project inside
