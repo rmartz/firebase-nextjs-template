@@ -48,7 +48,7 @@
     "tw-animate-css": "1.5.0"
   },
   "devDependencies": {
-    "@babel/core": "7.29.20",
+    "@babel/core": "7.29.21",
     "@eslint/js": "10.0.1",
     "@rmartz/repo-hygiene": "16.0.0",
     "@rolldown/plugin-babel": "0.3.2",
@@ -75,7 +75,7 @@
     "globals": "17.15.0",
     "happy-dom": "21.0.4",
     "husky": "9.1.7",
-    "lint-staged": "17.7.0",
+    "lint-staged": "17.7.1",
     "playwright": "1.66.1",
     "prettier": "3.10.3",
     "prettier-plugin-tailwindcss": "0.8.1",
