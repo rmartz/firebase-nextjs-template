@@ -26,7 +26,7 @@ jobs:
     # The template repo itself has no Vercel project, so it never deploys. A repo
     # created from the template deploys as soon as its secrets are set.
     if: github.repository != 'rmartz/firebase-nextjs-template'
-    uses: rmartz/vercel-preview-ci/.github/workflows/vercel-preview.yml@a7057272d047547dadedb14761ca383b9cdd9e49 # v3.0.4
+    uses: rmartz/vercel-preview-ci/.github/workflows/vercel-preview.yml@d76dabafb7490b615b5caaa85c4cdaafb97f5a56 # v3.0.5
     with:
       node-version: 26.x
     secrets: inherit
